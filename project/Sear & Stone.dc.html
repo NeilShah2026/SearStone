@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Barlow:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #14100e; }
+  body { font-family: 'Barlow', system-ui, sans-serif; }
+  ::selection { background: #ff5a1f; color: #14100e; }
+  ::-webkit-scrollbar { width: 11px; }
+  ::-webkit-scrollbar-track { background: #14100e; }
+  ::-webkit-scrollbar-thumb { background: #34291f; border-radius: 6px; border: 2px solid #14100e; }
+  ::-webkit-scrollbar-thumb:hover { background: #4a3a2a; }
+  @keyframes embDrift { 0%,100% { transform: translate(0,0) scale(1); } 50% { transform: translate(3%,-4%) scale(1.08); } }
+  @keyframes embDrift2 { 0%,100% { transform: translate(0,0) scale(1.05); } 50% { transform: translate(-4%,3%) scale(1); } }
+  @keyframes smoke { 0% { transform: translateY(0) scaleX(1); opacity: 0; } 20% { opacity: .5; } 100% { transform: translateY(-140px) scaleX(1.6); opacity: 0; } }
+  @keyframes barHeat { 0%,100% { transform: scaleY(0.35); opacity: .4; } 50% { transform: scaleY(1); opacity: 1; } }
+  @keyframes flicker { 0%,100% { opacity: .85; } 45% { opacity: 1; } 70% { opacity: .7; } }
+  @keyframes scrollDot { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(20px); opacity: 0; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</helmet>
+
+<div ref="{{ rootRef }}" style="background: #14100e; color: #f2ece5; min-height: 100vh; overflow-x: hidden; position: relative;">
+
+  <!-- LOADER -->
+  <div ref="{{ loaderRef }}" style="position: fixed; inset: 0; z-index: 9999; background: radial-gradient(120% 120% at 50% 120%, #2a1a10 0%, #14100e 55%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; transition: opacity .7s ease, visibility .7s ease;">
+    <div style="display: flex; align-items: flex-end; gap: 7px; height: 78px;">
+      <div style="width: 9px; height: 100%; background: linear-gradient(to top, #ff5a1f, #f0a500); border-radius: 4px; transform-origin: bottom; animation: barHeat 1s ease-in-out infinite;"></div>
+      <div style="width: 9px; height: 100%; background: linear-gradient(to top, #ff5a1f, #f0a500); border-radius: 4px; transform-origin: bottom; animation: barHeat 1s ease-in-out .15s infinite;"></div>
+      <div style="width: 9px; height: 100%; background: linear-gradient(to top, #ff5a1f, #f0a500); border-radius: 4px; transform-origin: bottom; animation: barHeat 1s ease-in-out .3s infinite;"></div>
+      <div style="width: 9px; height: 100%; background: linear-gradient(to top, #ff5a1f, #f0a500); border-radius: 4px; transform-origin: bottom; animation: barHeat 1s ease-in-out .45s infinite;"></div>
+      <div style="width: 9px; height: 100%; background: linear-gradient(to top, #ff5a1f, #f0a500); border-radius: 4px; transform-origin: bottom; animation: barHeat 1s ease-in-out .6s infinite;"></div>
+    </div>
+    <div style="text-align: center;">
+      <div style="font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: .34em; font-size: 20px; color: #f2ece5; text-indent: .34em;">SEAR &amp; STONE</div>
+      <div style="font-family: 'Barlow', sans-serif; font-size: 12px; letter-spacing: .28em; color: #ff5a1f; margin-top: 10px; text-indent: .28em; animation: flicker 1.4s infinite;">FIRING UP THE GRILL</div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header style="position: sticky; top: 0; z-index: 200; backdrop-filter: blur(14px); background: rgba(20,16,14,0.72); border-bottom: 1px solid rgba(255,255,255,0.07);">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 16px 32px; display: flex; align-items: center; justify-content: space-between; gap: 24px;">
+      <div onClick="{{ goHome }}" style="display: flex; align-items: center; gap: 12px; cursor: pointer;">
+        <div style="width: 30px; height: 30px; background: linear-gradient(145deg, #ff5a1f, #e8402a); border-radius: 7px; transform: rotate(45deg); box-shadow: 0 0 22px rgba(255,90,31,0.5);"></div>
+        <span style="font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: .26em; font-size: 17px; text-indent: .26em;">SEAR &amp; STONE</span>
+      </div>
+      <nav style="display: flex; align-items: center; gap: 30px;">
+        <span onClick="{{ browseRecipes }}" style="font-size: 13.5px; letter-spacing: .14em; text-transform: uppercase; color: #cdbfb2; cursor: pointer; font-weight: 500;" style-hover="color: #ff5a1f;">Recipes</span>
+        <span onClick="{{ filterGrill }}" style="font-size: 13.5px; letter-spacing: .14em; text-transform: uppercase; color: #cdbfb2; cursor: pointer; font-weight: 500;" style-hover="color: #ff5a1f;">Grill</span>
+        <span onClick="{{ filterGriddle }}" style="font-size: 13.5px; letter-spacing: .14em; text-transform: uppercase; color: #cdbfb2; cursor: pointer; font-weight: 500;" style-hover="color: #ff5a1f;">Griddle</span>
+        <span onClick="{{ browseRecipes }}" style="font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #14100e; background: #ff5a1f; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; box-shadow: 0 6px 20px rgba(255,90,31,0.28);" style-hover="background: #ff6d38;">Browse</span>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================== HOME ===================== -->
+  <sc-if value="{{ isHome }}" hint-placeholder-val="{{ true }}">
+  <main>
+
+    <!-- HERO -->
+    <section style="position: relative; min-height: 92vh; display: flex; align-items: center; overflow: hidden; border-bottom: 1px solid rgba(255,255,255,0.06);">
+      <div ref="{{ heroGlowRef }}" style="position: absolute; inset: 0; z-index: 0;">
+        <div style="position: absolute; width: 70%; height: 70%; left: 30%; top: 30%; background: radial-gradient(circle, rgba(255,90,31,0.42) 0%, rgba(255,90,31,0) 62%); filter: blur(20px); animation: embDrift 9s ease-in-out infinite;"></div>
+        <div style="position: absolute; width: 55%; height: 60%; left: 8%; top: 12%; background: radial-gradient(circle, rgba(240,165,0,0.24) 0%, rgba(240,165,0,0) 60%); filter: blur(24px); animation: embDrift2 11s ease-in-out infinite;"></div>
+        <div style="position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,0.018) 0px, rgba(255,255,255,0.018) 1px, transparent 1px, transparent 6px);"></div>
+        <div style="position: absolute; bottom: 0; left: 0; right: 0; height: 40%; background: linear-gradient(to top, #14100e 12%, transparent);"></div>
+      </div>
+      <div style="position: relative; z-index: 2; max-width: 1240px; margin: 0 auto; padding: 90px 32px; width: 100%;">
+        <div data-reveal style="display: inline-flex; align-items: center; gap: 10px; border: 1px solid rgba(255,90,31,0.4); border-radius: 100px; padding: 7px 16px; margin-bottom: 30px;">
+          <span style="width: 6px; height: 6px; border-radius: 50%; background: #ff5a1f; box-shadow: 0 0 10px #ff5a1f;"></span>
+          <span style="font-size: 11.5px; letter-spacing: .26em; text-transform: uppercase; color: #e0d3c6; text-indent: .26em;">The Cookout Collective</span>
+        </div>
+        <h1 data-reveal style="font-family: 'Oswald', sans-serif; font-weight: 700; font-size: clamp(56px, 10vw, 148px); line-height: 0.88; margin: 0; letter-spacing: -0.01em; text-transform: uppercase;">
+          Cook<br>with <span style="color: transparent; -webkit-background-clip: text; background-clip: text; background-image: linear-gradient(120deg, #ff5a1f, #f0a500); position: relative;">Fire.</span>
+        </h1>
+        <p data-reveal style="max-width: 520px; margin: 30px 0 0; font-size: 18.5px; line-height: 1.6; color: #b9ab9d; font-weight: 400;">
+          Twenty-four chef-tested recipes for your <strong style="color: #f2ece5; font-weight: 600;">grill</strong> and flat-top <strong style="color: #f2ece5; font-weight: 600;">griddle</strong>. Filter by heat, protein, cuisine, and time — then get sizzling.
+        </p>
+        <div data-reveal style="display: flex; gap: 14px; margin-top: 40px; flex-wrap: wrap;">
+          <span onClick="{{ browseRecipes }}" style="display: inline-flex; align-items: center; gap: 10px; background: #ff5a1f; color: #14100e; padding: 16px 30px; border-radius: 10px; font-weight: 700; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; box-shadow: 0 12px 34px rgba(255,90,31,0.32);" style-hover="background: #ff6d38; transform: translateY(-2px);">Explore Recipes →</span>
+          <span onClick="{{ filterGriddle }}" style="display: inline-flex; align-items: center; gap: 10px; background: transparent; color: #f2ece5; padding: 16px 30px; border-radius: 10px; font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; border: 1px solid rgba(255,255,255,0.18);" style-hover="border-color: #ff5a1f; color: #ff5a1f;">Griddle Guide</span>
+        </div>
+        <div data-reveal style="display: flex; gap: 40px; margin-top: 64px;">
+          <div>
+            <div style="font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 34px; color: #ff5a1f;">24</div>
+            <div style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #8a7d70; margin-top: 2px;">Recipes</div>
+          </div>
+          <div style="width: 1px; background: rgba(255,255,255,0.1);"></div>
+          <div>
+            <div style="font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 34px; color: #ff5a1f;">2</div>
+            <div style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #8a7d70; margin-top: 2px;">Cook Surfaces</div>
+          </div>
+          <div style="width: 1px; background: rgba(255,255,255,0.1);"></div>
+          <div>
+            <div style="font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 34px; color: #ff5a1f;">7</div>
+            <div style="font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: #8a7d70; margin-top: 2px;">Cuisines</div>
+          </div>
+        </div>
+      </div>
+      <div style="position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 2; width: 24px; height: 40px; border: 1.5px solid rgba(255,255,255,0.24); border-radius: 14px; display: flex; justify-content: center; padding-top: 8px;">
+        <span style="width: 4px; height: 8px; border-radius: 3px; background: #ff5a1f; animation: scrollDot 1.6s infinite;"></span>
+      </div>
+    </section>
+
+    <!-- SURFACE SPLIT -->
+    <section style="max-width: 1240px; margin: 0 auto; padding: 96px 32px 40px;">
+      <div data-reveal style="text-align: center; margin-bottom: 52px;">
+        <div style="font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: #ff5a1f; text-indent: .3em; margin-bottom: 14px;">Two Surfaces, One Obsession</div>
+        <h2 style="font-family: 'Oswald', sans-serif; font-weight: 600; font-size: clamp(30px, 5vw, 52px); margin: 0; text-transform: uppercase; letter-spacing: -0.01em;">Pick your heat</h2>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 22px;">
+        <div data-reveal onClick="{{ filterGrill }}" style="position: relative; overflow: hidden; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08); min-height: 300px; padding: 40px; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; background: linear-gradient(160deg, #221a14, #17120f);" style-hover="border-color: rgba(255,90,31,0.55); transform: translateY(-4px);">
+          <div style="position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(0,0,0,0.35) 0px, rgba(0,0,0,0.35) 3px, transparent 3px, transparent 26px), radial-gradient(120% 90% at 80% 10%, rgba(255,90,31,0.28), transparent 55%);"></div>
+          <div style="position: relative;">
+            <div style="font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: #ff5a1f; margin-bottom: 8px;">Open Flame</div>
+            <h3 style="font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 42px; margin: 0 0 8px; text-transform: uppercase;">The Grill</h3>
+            <p style="margin: 0 0 4px; color: #b9ab9d; max-width: 380px; line-height: 1.55;">Char, smoke, and sear marks. Grates over live fire for steaks, ribs, and skewers.</p>
+            <span style="display: inline-flex; margin-top: 14px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #f2ece5; font-weight: 600;">Browse grill →</span>
+          </div>
+        </div>
+        <div data-reveal onClick="{{ filterGriddle }}" style="position: relative; overflow: hidden; border-radius: 18px; border: 1px solid rgba(255,255,255,0.08); min-height: 300px; padding: 40px; display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; background: linear-gradient(160deg, #201a16, #16120f);" style-hover="border-color: rgba(240,165,0,0.5); transform: translateY(-4px);">
+          <div style="position: absolute; inset: 0; background: radial-gradient(120% 90% at 20% 10%, rgba(240,165,0,0.22), transparent 55%);"></div>
+          <div style="position: absolute; inset: 0; opacity: .5; background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 34px 34px;"></div>
+          <div style="position: relative;">
+            <div style="font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: #f0a500; margin-bottom: 8px;">Flat-Top Steel</div>
+            <h3 style="font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 42px; margin: 0 0 8px; text-transform: uppercase;">The Griddle</h3>
+            <p style="margin: 0 0 4px; color: #b9ab9d; max-width: 380px; line-height: 1.55;">Edge-to-edge heat for smash burgers, fried rice, fajitas, and big breakfasts.</p>
+            <span style="display: inline-flex; margin-top: 14px; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: #f2ece5; font-weight: 600;">Browse griddle →</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== RECIPES ===================== -->
+    <section ref="{{ recipesRef }}" style="max-width: 1240px; margin: 0 auto; padding: 80px 32px 40px; scroll-margin-top: 80px;">
+      <div data-reveal style="display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 34px;">
+        <div>
+          <div style="font-size: 12px; letter-spacing: .3em; text-transform: uppercase; color: #ff5a1f; text-indent: .3em; margin-bottom: 12px;">The Collection</div>
+          <h2 style="font-family: 'Oswald', sans-serif; font-weight: 600; font-size: clamp(30px, 5vw, 52px); margin: 0; text-transform: uppercase; letter-spacing: -0.01em;">Every Recipe</h2>
+        </div>
+        <div style="position: relative; width: min(320px, 100%);">
+          <input value="{{ search }}" onInput="{{ onSearch }}" placeholder="Search recipes…" style="width: 100%; background: #1c1612; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 13px 16px 13px 42px; color: #f2ece5; font-family: 'Barlow', sans-serif; font-size: 14.5px; outline: none;" style-focus="border-color: #ff5a1f;">
+          <span style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: #8a7d70;">⌕</span>
+        </div>
+      </div>
+
+      <!-- FILTER BAR -->
+      <div data-reveal style="background: #191411; border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 22px 24px; margin-bottom: 34px;">
+        <sc-for list="{{ filterGroups }}" as="group" hint-placeholder-count="5">
+          <div style="display: flex; align-items: center; gap: 16px; padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.05);">
+            <span style="flex: 0 0 96px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: #8a7d70; padding-top: 4px;">{{ group.label }}</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+              <sc-for list="{{ group.chips }}" as="chip" hint-placeholder-count="4">
+                <span onClick="{{ chip.toggle }}" style="{{ chip.style }}">{{ chip.label }}</span>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div data-reveal style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 12px;">
+        <span style="font-size: 14px; color: #8a7d70; letter-spacing: .04em;"><strong style="color: #f2ece5; font-family: 'Oswald', sans-serif; font-size: 18px;">{{ resultCount }}</strong> {{ resultNoun }}</span>
+        <sc-if value="{{ hasActiveFilters }}" hint-placeholder-val="{{ false }}">
+          <span onClick="{{ clearFilters }}" style="font-size: 12.5px; letter-spacing: .1em; text-transform: uppercase; color: #ff5a1f; cursor: pointer; font-weight: 600;" style-hover="color: #ff6d38;">✕ Clear all filters</span>
+        </sc-if>
+      </div>
+
+      <!-- GRID -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 22px;">
+        <sc-for list="{{ visibleRecipes }}" as="r" hint-placeholder-count="6">
+          <div data-reveal onClick="{{ r.open }}" style="position: relative; overflow: hidden; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08); background: #1a1512; cursor: pointer; transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease;" style-hover="transform: translateY(-6px); border-color: rgba(255,90,31,0.5); box-shadow: 0 20px 44px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,90,31,0.2);">
+            <div style="position: relative; aspect-ratio: 4 / 3; background: {{ r.photoBg }}; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+              <span style="font-family: 'Barlow', monospace; font-size: 11px; letter-spacing: .22em; color: rgba(255,255,255,0.28); text-transform: uppercase; font-variant-numeric: tabular-nums;">◮ add photo</span>
+              <span style="position: absolute; top: 12px; left: 12px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; padding: 5px 10px; border-radius: 6px; color: #14100e; background: {{ r.surfaceColor }};">{{ r.surface }}</span>
+              <span style="position: absolute; top: 12px; right: 12px; font-size: 11px; letter-spacing: .08em; font-weight: 600; padding: 5px 10px; border-radius: 6px; color: #f2ece5; background: rgba(20,16,14,0.72); backdrop-filter: blur(4px);">◷ {{ r.timeLabel }}</span>
+            </div>
+            <div style="padding: 20px 20px 22px;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 9px;">
+                <span style="font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: #ff5a1f; font-weight: 600;">{{ r.protein }}</span>
+                <span style="color: #4a3f36;">•</span>
+                <span style="font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: #8a7d70;">{{ r.cuisine }}</span>
+              </div>
+              <h3 style="font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 22px; margin: 0 0 8px; line-height: 1.08;">{{ r.name }}</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9d9084; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ r.description }}</p>
+              <div style="display: flex; align-items: center; gap: 14px; margin-top: 16px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,0.06);">
+                <span style="font-size: 12px; color: #8a7d70;">◆ {{ r.difficulty }}</span>
+                <span style="font-size: 12px; color: #8a7d70;">☺ Serves {{ r.servings }}</span>
+                <span style="margin-left: auto; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #ff5a1f; font-weight: 600;">View →</span>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="text-align: center; padding: 70px 20px; color: #8a7d70;">
+          <div style="font-size: 40px; margin-bottom: 12px; opacity: .5;">◍</div>
+          <p style="font-size: 17px; margin: 0 0 6px; color: #cdbfb2;">No recipes match those filters.</p>
+          <span onClick="{{ clearFilters }}" style="color: #ff5a1f; cursor: pointer; font-weight: 600; letter-spacing: .04em;">Clear filters and try again</span>
+        </div>
+      </sc-if>
+    </section>
+  </main>
+  </sc-if>
+
+  <!-- ===================== DETAIL ===================== -->
+  <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
+  <main style="max-width: 1000px; margin: 0 auto; padding: 40px 32px 40px;">
+    <span onClick="{{ goHome }}" style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #cdbfb2; cursor: pointer; font-weight: 600; margin-bottom: 26px;" style-hover="color: #ff5a1f;">← All recipes</span>
+
+    <div style="position: relative; aspect-ratio: 16 / 7; border-radius: 20px; overflow: hidden; background: {{ detail.photoBg }}; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 34px;">
+      <span style="font-family: 'Barlow', monospace; font-size: 12px; letter-spacing: .24em; color: rgba(255,255,255,0.3); text-transform: uppercase;">◮ add hero photo</span>
+      <span style="position: absolute; top: 16px; left: 16px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 700; padding: 6px 12px; border-radius: 7px; color: #14100e; background: {{ detail.surfaceColor }};">{{ detail.surface }}</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px;">
+      <span style="font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: #ff5a1f; font-weight: 600;">{{ detail.protein }}</span>
+      <span style="color: #4a3f36;">•</span>
+      <span style="font-size: 11.5px; letter-spacing: .2em; text-transform: uppercase; color: #8a7d70;">{{ detail.cuisine }}</span>
+    </div>
+    <h1 style="font-family: 'Oswald', sans-serif; font-weight: 700; font-size: clamp(34px, 6vw, 62px); line-height: 0.98; margin: 0 0 18px; text-transform: uppercase; letter-spacing: -0.01em;">{{ detail.name }}</h1>
+    <p style="font-size: 18.5px; line-height: 1.65; color: #b9ab9d; max-width: 720px; margin: 0 0 30px;">{{ detail.description }}</p>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px;">
+      <div style="flex: 1; min-width: 130px; background: #191411; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 16px 18px;">
+        <div style="font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #8a7d70; margin-bottom: 6px;">Total Time</div>
+        <div style="font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 22px; color: #f2ece5;">{{ detail.timeLabel }}</div>
+      </div>
+      <div style="flex: 1; min-width: 130px; background: #191411; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 16px 18px;">
+        <div style="font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #8a7d70; margin-bottom: 6px;">Difficulty</div>
+        <div style="font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 22px; color: #f2ece5;">{{ detail.difficulty }}</div>
+      </div>
+      <div style="flex: 1; min-width: 130px; background: #191411; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 16px 18px;">
+        <div style="font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #8a7d70; margin-bottom: 6px;">Serves</div>
+        <div style="font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 22px; color: #f2ece5;">{{ detail.servings }}</div>
+      </div>
+      <div style="flex: 1; min-width: 130px; background: #191411; border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; padding: 16px 18px;">
+        <div style="font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #8a7d70; margin-bottom: 6px;">Surface</div>
+        <div style="font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 22px; color: #f2ece5;">{{ detail.surface }}</div>
+      </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 48px; align-items: start;">
+      <div style="position: sticky; top: 92px;">
+        <h2 style="font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 24px; text-transform: uppercase; margin: 0 0 18px; letter-spacing: .02em;">Ingredients</h2>
+        <div style="background: #191411; border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 8px 20px;">
+          <sc-for list="{{ detail.ingredients }}" as="ing" hint-placeholder-count="6">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid rgba(255,255,255,0.05);">
+              <span style="width: 7px; height: 7px; border-radius: 2px; background: #ff5a1f; transform: rotate(45deg); flex: none;"></span>
+              <span style="font-size: 15px; color: #d8ccc0; line-height: 1.4;">{{ ing }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <div>
+        <h2 style="font-family: 'Oswald', sans-serif; font-weight: 600; font-size: 24px; text-transform: uppercase; margin: 0 0 18px; letter-spacing: .02em;">Method</h2>
+        <sc-for list="{{ detail.steps }}" as="step" hint-placeholder-count="5">
+          <div style="display: flex; gap: 18px; padding-bottom: 26px;">
+            <span style="flex: none; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(145deg, #ff5a1f, #e8402a); color: #14100e; font-family: 'Oswald', sans-serif; font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(255,90,31,0.3);">{{ step.n }}</span>
+            <p style="margin: 7px 0 0; font-size: 16px; line-height: 1.62; color: #cdc0b4;">{{ step.text }}</p>
+          </div>
+        </sc-for>
+        <div style="margin-top: 8px; background: linear-gradient(150deg, rgba(255,90,31,0.12), rgba(240,165,0,0.05)); border: 1px solid rgba(255,90,31,0.28); border-radius: 14px; padding: 22px 24px;">
+          <div style="font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #ff5a1f; font-weight: 700; margin-bottom: 8px;">◆ Sear Tip</div>
+          <p style="margin: 0; font-size: 15px; line-height: 1.6; color: #d8ccc0;">{{ detail.tip }}</p>
+        </div>
+      </div>
+    </div>
+  </main>
+  </sc-if>
+
+  <!-- FOOTER -->
+  <footer style="border-top: 1px solid rgba(255,255,255,0.07); margin-top: 60px; background: #100d0b;">
+    <div style="max-width: 1240px; margin: 0 auto; padding: 54px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+          <div style="width: 24px; height: 24px; background: linear-gradient(145deg, #ff5a1f, #e8402a); border-radius: 6px; transform: rotate(45deg);"></div>
+          <span style="font-family: 'Oswald', sans-serif; font-weight: 700; letter-spacing: .26em; font-size: 15px; text-indent: .26em;">SEAR &amp; STONE</span>
+        </div>
+        <p style="margin: 0; color: #8a7d70; font-size: 13.5px; max-width: 360px; line-height: 1.6;">Recipes engineered for open flame and flat-top steel. Cook loud, eat well.</p>
+      </div>
+      <div style="display: flex; gap: 44px; flex-wrap: wrap;">
+        <div>
+          <div style="font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #ff5a1f; margin-bottom: 12px;">Cook</div>
+          <div onClick="{{ filterGrill }}" style="font-size: 14px; color: #cdbfb2; cursor: pointer; margin-bottom: 8px;" style-hover="color: #ff5a1f;">Grill recipes</div>
+          <div onClick="{{ filterGriddle }}" style="font-size: 14px; color: #cdbfb2; cursor: pointer;" style-hover="color: #ff5a1f;">Griddle recipes</div>
+        </div>
+        <div>
+          <div style="font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #ff5a1f; margin-bottom: 12px;">Browse</div>
+          <div onClick="{{ browseRecipes }}" style="font-size: 14px; color: #cdbfb2; cursor: pointer; margin-bottom: 8px;" style-hover="color: #ff5a1f;">All recipes</div>
+          <div onClick="{{ goHome }}" style="font-size: 14px; color: #cdbfb2; cursor: pointer;" style-hover="color: #ff5a1f;">Home</div>
+        </div>
+      </div>
+    </div>
+    <div style="border-top: 1px solid rgba(255,255,255,0.05); padding: 20px 32px; text-align: center; color: #6a5f54; font-size: 12px; letter-spacing: .06em;">© 2026 Sear &amp; Stone — The Cookout Collective. A demo recipe collection.</div>
+  </footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;enableIntro&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;reduceMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;defaultSurface&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;All&quot;,&quot;options&quot;:[&quot;All&quot;,&quot;Grill&quot;,&quot;Griddle&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Content&quot;}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.rootRef = React.createRef();
+    this.loaderRef = React.createRef();
+    this.recipesRef = React.createRef();
+    this.heroGlowRef = React.createRef();
+    const surf = (props && props.defaultSurface) || 'All';
+    this.state = {
+      view: 'home',
+      selectedId: null,
+      search: '',
+      filters: { surface: surf === 'All' ? null : surf, protein: null, cuisine: null, difficulty: null, time: null },
+    };
+  }
+
+  SURFACE_COLOR = { Grill: '#ff5a1f', Griddle: '#f0a500' };
+
+  PHOTO_BG(seed) {
+    const hues = ['18,80%,52%', '32,85%,50%', '10,72%,48%', '40,80%,50%', '24,78%,50%'];
+    const h = hues[seed % hues.length];
+    return `repeating-linear-gradient(135deg, rgba(255,255,255,0.028) 0px, rgba(255,255,255,0.028) 2px, transparent 2px, transparent 12px), radial-gradient(120% 120% at 70% 20%, hsla(${h},0.22), transparent 60%), linear-gradient(160deg, #241b15, #17120f)`;
+  }
+
+  RECIPES = [
+    { id:'smash-burgers', name:'Classic Smash Burgers', surface:'Griddle', protein:'Beef', cuisine:'American', difficulty:'Easy', time:25, servings:4, featured:true,
+      description:'Ultra-thin beef patties smashed onto screaming-hot steel for maximum crust and lacy edges.',
+      ingredients:['1.5 lb 80/20 ground beef, loose balls','4 potato buns, buttered','4 slices American cheese','1 white onion, thinly sliced','Dill pickles','Yellow mustard & burger sauce','Kosher salt & coarse pepper'],
+      steps:['Heat the griddle to high until a water drop dances and evaporates instantly.','Form beef into 3 oz loose balls — do not pack them.','Place a ball on the steel and smash flat with a stiff spatula for 10 seconds. Season hard with salt and pepper.','Cook 90 seconds until edges are deep brown and crisp, then flip and add cheese.','Toast buns on the griddle in the rendered fat. Build with sauce, pickles, and onion.'],
+      tip:'Do not move the patty after smashing — that stuck-on crust is the whole point. Scrape, don’t lift, to flip.' },
+    { id:'ribeye-herb-butter', name:'Reverse-Seared Ribeye', surface:'Grill', protein:'Beef', cuisine:'American', difficulty:'Medium', time:45, servings:2, featured:true,
+      description:'A thick ribeye brought up low and slow, then blasted over the coals and finished with herb butter.',
+      ingredients:['2 bone-in ribeyes, 1.5 in thick','Kosher salt & cracked pepper','4 tbsp butter','2 garlic cloves, smashed','Fresh thyme & rosemary'],
+      steps:['Salt steaks generously and rest 40 min (or overnight, uncovered, in the fridge).','Set up the grill for two zones. Cook steaks on the cool side to 115°F internal.','Move to the ripping-hot side and sear 60–90 seconds per side for a dark crust.','Baste with foaming garlic-herb butter in the final minute.','Rest 8 minutes before slicing against the grain.'],
+      tip:'Pull at 120°F for a perfect medium-rare — carryover heat will finish it during the rest.' },
+    { id:'korean-bulgogi', name:'Griddle Bulgogi', surface:'Griddle', protein:'Beef', cuisine:'Asian', difficulty:'Medium', time:40, servings:4, featured:false,
+      description:'Marinated thin-sliced beef caramelized on the flat-top until the edges turn sticky and charred.',
+      ingredients:['1.5 lb ribeye, thinly sliced','1/2 pear, grated','1/4 cup soy sauce','2 tbsp brown sugar','Sesame oil, garlic, ginger','Scallions & toasted sesame'],
+      steps:['Whisk marinade and toss with sliced beef; rest 30 minutes.','Heat the griddle to high and add a thin film of oil.','Spread beef in a single layer and let it sear untouched for 1 minute.','Toss and cook until edges caramelize and the sauce glazes.','Finish with scallions and sesame; serve over rice.'],
+      tip:'Freeze the ribeye for 30 minutes before slicing — it makes paper-thin cuts effortless.' },
+    { id:'carne-asada', name:'Carne Asada Tacos', surface:'Grill', protein:'Beef', cuisine:'Mexican', difficulty:'Medium', time:50, servings:6, featured:true,
+      description:'Citrus-and-chile marinated skirt steak grilled hot and fast, then chopped for tacos.',
+      ingredients:['2 lb skirt steak','Juice of 3 limes & 1 orange','1/4 cup cilantro','3 garlic cloves','Cumin, chili powder, oregano','Corn tortillas, onion, cilantro'],
+      steps:['Blend marinade and coat the steak; marinate 1–4 hours.','Build a hot fire; grill skirt 3–4 minutes per side over direct heat.','Rest 5 minutes, then chop across the grain into bite-size pieces.','Char tortillas directly on the grates.','Build tacos with onion, cilantro, and a squeeze of lime.'],
+      tip:'Skirt steak is thin — cook it hot and fast. Anything past medium turns it tough.' },
+    { id:'grilled-chicken-thighs', name:'Charred Chicken Thighs', surface:'Grill', protein:'Chicken', cuisine:'American', difficulty:'Easy', time:30, servings:4, featured:false,
+      description:'Juicy bone-in thighs with blistered, crackly skin and a smoky char.',
+      ingredients:['8 bone-in, skin-on chicken thighs','2 tbsp olive oil','Smoked paprika & garlic powder','Kosher salt & black pepper','Lemon wedges'],
+      steps:['Pat thighs bone-dry and toss with oil and the spice rub.','Grill skin-side down over medium direct heat until rendered and crisp, 8 min.','Flip and move to indirect heat; cook to 175°F internal.','Rest 5 minutes and hit with lemon.','Serve with grilled lemon halves.'],
+      tip:'Start skin-side down over a moderate fire — rushing it over high heat flares up and burns the skin before the fat renders.' },
+    { id:'blackened-chicken', name:'Blackened Cajun Chicken', surface:'Griddle', protein:'Chicken', cuisine:'Cajun', difficulty:'Medium', time:30, servings:4, featured:false,
+      description:'Chicken breast crusted in Cajun spice and seared on steel until near-black and fragrant.',
+      ingredients:['4 chicken breasts, pounded even','3 tbsp Cajun blackening spice','2 tbsp melted butter','1 tbsp neutral oil','Lemon'],
+      steps:['Coat chicken in melted butter, then dredge heavily in blackening spice.','Heat griddle to high with a thin film of oil until it just smokes.','Sear 4–5 minutes per side until the crust is deep and dark.','Check for 165°F internal.','Rest briefly and squeeze lemon over the top.'],
+      tip:'Blackening should smoke — cook outdoors or under a strong vent. That dark crust is toasted spice, not burnt.' },
+    { id:'teriyaki-chicken', name:'Teriyaki Chicken', surface:'Griddle', protein:'Chicken', cuisine:'Asian', difficulty:'Easy', time:25, servings:4, featured:false,
+      description:'Diced chicken glazed in glossy homemade teriyaki, hibachi-style on the flat-top.',
+      ingredients:['1.5 lb chicken thighs, diced','1/3 cup soy sauce','2 tbsp mirin & 2 tbsp sugar','1 tsp grated ginger','Sesame seeds & scallions'],
+      steps:['Simmer soy, mirin, sugar, and ginger until slightly syrupy.','Sear diced chicken on a hot, oiled griddle until golden.','Pour in the teriyaki and toss to glaze.','Cook until sticky and the chicken hits 165°F.','Top with sesame and scallions over rice.'],
+      tip:'Let the glaze reduce right on the steel — it thickens fast and lacquers every piece.' },
+    { id:'chicken-fajitas', name:'Sizzling Chicken Fajitas', surface:'Griddle', protein:'Chicken', cuisine:'Mexican', difficulty:'Easy', time:30, servings:5, featured:false,
+      description:'Strips of spiced chicken with charred peppers and onions, straight off the flat-top.',
+      ingredients:['1.5 lb chicken breast, sliced','3 bell peppers, sliced','1 large onion, sliced','Fajita seasoning & lime','Flour tortillas'],
+      steps:['Toss chicken in fajita seasoning and a squeeze of lime.','Sear peppers and onions on high until charred at the edges; move aside.','Cook chicken on the hot zone until browned and cooked through.','Combine everything and toss with more lime.','Warm tortillas on the griddle and serve.'],
+      tip:'Give the vegetables their own hot spot and leave them alone — crowding steams them instead of charring.' },
+    { id:'baby-back-ribs', name:'Low & Slow Baby Backs', surface:'Grill', protein:'Pork', cuisine:'BBQ', difficulty:'Hard', time:240, servings:4, featured:true,
+      description:'Fall-off-tender pork ribs smoked over indirect heat, wrapped, then glazed on the grate.',
+      ingredients:['2 racks baby back ribs','1/4 cup BBQ dry rub','Yellow mustard binder','1/2 cup apple juice','BBQ sauce for glazing'],
+      steps:['Remove the membrane, coat ribs in mustard, and cover with rub.','Set the grill to 250°F indirect and smoke ribs meat-side up for 2.5 hours.','Wrap in foil with apple juice and cook 1 hour until tender.','Unwrap, glaze with sauce, and firm up over direct heat 15 minutes.','Rest 10 minutes, then slice between the bones.'],
+      tip:'Ribs are done when they bend and crack the surface as you lift the rack — not at a set clock time.' },
+    { id:'pork-belly-burnt-ends', name:'Pork Belly Burnt Ends', surface:'Grill', protein:'Pork', cuisine:'BBQ', difficulty:'Hard', time:300, servings:6, featured:false,
+      description:'Cubes of pork belly smoked, tossed in butter and brown sugar, and glazed into candy.',
+      ingredients:['3 lb pork belly, cubed','1/4 cup BBQ rub','1/2 cup brown sugar','4 tbsp butter','1/2 cup BBQ sauce & honey'],
+      steps:['Season belly cubes and smoke at 250°F for 2.5 hours.','Transfer to a pan with butter, brown sugar, and honey; cover.','Cook 1.5 hours until fork-tender.','Uncover, add sauce, and glaze uncovered for 30 minutes.','Toss and serve sticky and glossy.'],
+      tip:'Trim the cubes evenly so they render at the same rate — uneven pieces leave some chewy and some mush.' },
+    { id:'griddle-pork-chops', name:'Butter-Basted Pork Chops', surface:'Griddle', protein:'Pork', cuisine:'American', difficulty:'Easy', time:25, servings:4, featured:false,
+      description:'Thick chops seared on steel and basted in garlic-sage butter for a burnished crust.',
+      ingredients:['4 bone-in pork chops','Kosher salt & pepper','3 tbsp butter','2 garlic cloves','Fresh sage'],
+      steps:['Season chops and bring to room temperature.','Sear on a hot griddle 3–4 minutes until deeply browned.','Flip, add butter, garlic, and sage, and baste continuously.','Cook to 140°F internal.','Rest 5 minutes before serving.'],
+      tip:'Stand the chops fat-side down for a minute to render the edge before you lay them flat.' },
+    { id:'al-pastor', name:'Griddle Al Pastor', surface:'Griddle', protein:'Pork', cuisine:'Mexican', difficulty:'Medium', time:60, servings:6, featured:false,
+      description:'Chile-and-pineapple marinated pork seared crisp on the flat-top, taco-truck style.',
+      ingredients:['2 lb pork shoulder, thin sliced','3 dried guajillo chiles','1/4 fresh pineapple','Achiote paste & vinegar','Corn tortillas, onion, cilantro'],
+      steps:['Blend chiles, achiote, vinegar, and pineapple into a marinade.','Coat pork and marinate at least 1 hour.','Sear pork on a screaming-hot griddle until crisped at the edges.','Char diced pineapple alongside.','Chop and build tacos with onion, cilantro, and pineapple.'],
+      tip:'The pineapple’s enzymes tenderize the pork and its sugars help it caramelize — don’t skip it.' },
+    { id:'garlic-butter-shrimp', name:'Garlic Butter Shrimp', surface:'Griddle', protein:'Seafood', cuisine:'American', difficulty:'Easy', time:20, servings:4, featured:false,
+      description:'Plump shrimp seared fast and swirled through garlic butter and lemon.',
+      ingredients:['1.5 lb large shrimp, peeled','4 tbsp butter','4 garlic cloves, minced','Lemon & parsley','Red pepper flakes'],
+      steps:['Pat shrimp completely dry and season with salt.','Sear on a hot, buttered griddle 90 seconds per side.','Add garlic and a knob of butter; toss quickly.','Finish with lemon, parsley, and chile flakes.','Serve immediately — shrimp overcook in seconds.'],
+      tip:'Shrimp are done the instant they curl into a loose C. A tight O means overcooked.' },
+    { id:'grilled-salmon', name:'Cedar-Kissed Salmon', surface:'Grill', protein:'Seafood', cuisine:'Mediterranean', difficulty:'Easy', time:25, servings:4, featured:true,
+      description:'Salmon fillets grilled skin-side down until the flesh flakes and the skin crackles.',
+      ingredients:['4 salmon fillets, skin on','2 tbsp olive oil','Lemon zest & dill','Garlic & sea salt','Lemon wedges'],
+      steps:['Oil the fillets and season with salt, zest, and dill.','Clean and oil the grates well to prevent sticking.','Grill skin-side down over medium heat for 6–7 minutes.','Flip gently and cook 2 more minutes to 125°F.','Serve with lemon.'],
+      tip:'Leave the skin on and cook it skin-side down most of the way — it acts as a heat shield and lifts cleanly.' },
+    { id:'cajun-shrimp-sausage', name:'Cajun Shrimp & Sausage', surface:'Griddle', protein:'Seafood', cuisine:'Cajun', difficulty:'Medium', time:30, servings:5, featured:false,
+      description:'A one-surface Cajun sauté of shrimp, andouille, and peppers with a smoky spice hit.',
+      ingredients:['1 lb shrimp, peeled','12 oz andouille sausage, sliced','2 bell peppers & 1 onion','Cajun seasoning','Butter & parsley'],
+      steps:['Sear sliced andouille on the griddle until browned; set aside.','Char peppers and onion in the rendered fat.','Add shrimp and Cajun seasoning; cook 2 minutes.','Return sausage, add butter, and toss to coat.','Finish with parsley.'],
+      tip:'Brown the sausage first — its rendered fat is the base flavor for everything else on the steel.' },
+    { id:'grilled-scallops', name:'Grilled Sea Scallops', surface:'Grill', protein:'Seafood', cuisine:'American', difficulty:'Medium', time:20, servings:3, featured:false,
+      description:'Sweet sea scallops grilled just long enough to mark and caramelize the surface.',
+      ingredients:['1 lb dry sea scallops','2 tbsp olive oil','Sea salt & pepper','Lemon','Chopped chives'],
+      steps:['Pat scallops bone-dry and remove the side muscle.','Oil and season; grill over high direct heat.','Cook 2 minutes per side until grill marks form and centers turn opaque.','Do not overcook — they turn rubbery fast.','Finish with lemon and chives.'],
+      tip:'Use “dry” scallops (not soaked in phosphate) — wet ones weep liquid and steam instead of searing.' },
+    { id:'hibachi-fried-rice', name:'Hibachi Fried Rice', surface:'Griddle', protein:'Veggie', cuisine:'Asian', difficulty:'Easy', time:25, servings:4, featured:false,
+      description:'Day-old rice fried on the flat-top with egg, butter, and soy — steakhouse style.',
+      ingredients:['4 cups cold cooked rice','2 eggs','3 tbsp butter','Soy sauce & sesame oil','Peas, carrots, scallions'],
+      steps:['Scramble eggs on one side of the hot griddle; chop and set aside.','Add butter and the vegetables; sauté until tender.','Add cold rice and press it into the steel to crisp.','Drizzle soy and sesame oil, tossing constantly.','Fold in the egg and scallions.'],
+      tip:'Cold, day-old rice is essential — fresh rice turns to mush and clumps on the steel.' },
+    { id:'veggie-skewers', name:'Charred Veggie Skewers', surface:'Grill', protein:'Veggie', cuisine:'Mediterranean', difficulty:'Easy', time:30, servings:4, featured:false,
+      description:'Marinated vegetables threaded and grilled until blistered and smoky.',
+      ingredients:['2 zucchini, 1 eggplant','2 bell peppers','1 red onion & cherry tomatoes','Olive oil, balsamic, garlic','Fresh herbs'],
+      steps:['Cut vegetables into even chunks and toss in the marinade.','Thread onto skewers, grouping by cook time.','Grill over medium-high, turning every few minutes.','Cook until char marks form and edges soften.','Drizzle with more balsamic and herbs.'],
+      tip:'Soak wooden skewers 30 minutes first, or use metal — dry wood catches fire over direct heat.' },
+    { id:'griddle-quesadilla', name:'Crispy Griddle Quesadilla', surface:'Griddle', protein:'Veggie', cuisine:'Mexican', difficulty:'Easy', time:20, servings:2, featured:false,
+      description:'A cheese-crusted quesadilla pressed golden and shatteringly crisp on the steel.',
+      ingredients:['4 flour tortillas','2 cups shredded cheese','1 cup sautéed peppers & onion','Butter','Salsa & sour cream'],
+      steps:['Butter the griddle and lay down a tortilla.','Sprinkle extra cheese directly on the steel for a lacy crust.','Layer cheese and fillings; top with a second tortilla.','Press and cook until golden, then flip once.','Cut into wedges and serve with salsa.'],
+      tip:'A little cheese sprinkled straight on the steel around the tortilla fries into a crispy frico edge.' },
+    { id:'breakfast-hash', name:'Loaded Breakfast Hash', surface:'Griddle', protein:'Breakfast', cuisine:'American', difficulty:'Easy', time:30, servings:4, featured:true,
+      description:'Crispy potatoes, peppers, sausage, and eggs — a full breakfast built on one flat-top.',
+      ingredients:['1.5 lb diced potatoes','1/2 lb breakfast sausage','1 pepper & 1 onion, diced','4 eggs','Butter, salt, paprika'],
+      steps:['Par-cook diced potatoes, then crisp them on a buttered griddle.','Brown the sausage alongside and cook the peppers and onion.','Combine everything and season well.','Make wells and crack in the eggs; cover to set.','Serve straight off the steel.'],
+      tip:'Give the potatoes space and let them sit undisturbed to build a crust before you toss them.' },
+    { id:'griddle-pancakes', name:'Fluffy Griddle Pancakes', surface:'Griddle', protein:'Breakfast', cuisine:'American', difficulty:'Easy', time:25, servings:4, featured:false,
+      description:'Tall, even-browned pancakes cooked edge to edge on the flat-top for a crowd.',
+      ingredients:['2 cups flour','2 tbsp sugar & 2 tsp baking powder','1.5 cups buttermilk','2 eggs & 3 tbsp melted butter','Butter for the steel'],
+      steps:['Whisk dry and wet ingredients separately, then combine — leave it lumpy.','Rest the batter 5 minutes while the griddle heats to medium.','Butter the steel and pour even rounds.','Flip when bubbles form and pop across the surface.','Cook until golden and serve in stacks.'],
+      tip:'Medium heat, not high — the flat-top holds temperature evenly, so let it come up slowly for even color.' },
+    { id:'steak-and-egg', name:'Steak & Egg Breakfast', surface:'Griddle', protein:'Breakfast', cuisine:'American', difficulty:'Medium', time:30, servings:2, featured:false,
+      description:'Seared steak strips with runny eggs and crispy potatoes — a griddle power breakfast.',
+      ingredients:['1 lb sirloin, sliced','4 eggs','2 cups diced potatoes','Butter & garlic','Salt, pepper, chives'],
+      steps:['Crisp the potatoes on the buttered griddle first.','Sear seasoned sirloin strips hot and fast; rest them.','Fry eggs in butter to your liking.','Plate steak, eggs, and potatoes together.','Finish with garlic butter and chives.'],
+      tip:'Rest the seared steak while the eggs cook so it keeps its juices instead of bleeding onto the plate.' },
+    { id:'lamb-chops', name:'Grilled Lamb Chops', surface:'Grill', protein:'Lamb', cuisine:'Mediterranean', difficulty:'Medium', time:40, servings:4, featured:false,
+      description:'Herb-and-garlic marinated lamb chops grilled to a rosy, charred medium-rare.',
+      ingredients:['8 lamb loin chops','3 tbsp olive oil','Rosemary, garlic, lemon','Kosher salt & pepper','Mint for serving'],
+      steps:['Marinate chops in oil, garlic, rosemary, and lemon 30 minutes.','Build a hot fire and season the chops.','Grill 3 minutes per side over direct heat for medium-rare.','Stand them fat-edge down to crisp.','Rest 5 minutes and serve with mint.'],
+      tip:'Lamb fat is where the flavor lives — render the fat cap over direct heat before laying the chop flat.' },
+    { id:'gyro-wraps', name:'Griddle Gyro Wraps', surface:'Griddle', protein:'Lamb', cuisine:'Mediterranean', difficulty:'Medium', time:45, servings:5, featured:false,
+      description:'Seasoned lamb crisped on the flat-top, tucked into warm pita with tzatziki.',
+      ingredients:['1.5 lb ground lamb','Oregano, cumin, garlic','5 pita breads','Tzatziki sauce','Tomato, onion, lettuce'],
+      steps:['Mix lamb with oregano, cumin, and garlic; form thin patties.','Sear on a hot griddle until browned and crisp at the edges.','Warm pitas on the steel.','Slice the lamb and pile into pita.','Top with tzatziki and fresh vegetables.'],
+      tip:'Press the lamb thin and let one side crisp fully before flipping — those crunchy edges make the wrap.' },
+  ];
+
+  componentDidMount() {
+    const skipIntro = (this.props && this.props.enableIntro === false) || (this.props && this.props.reduceMotion === true);
+    const el = this.loaderRef.current;
+    if (el) {
+      if (skipIntro) { el.style.opacity = '0'; el.style.visibility = 'hidden'; el.style.display = 'none'; }
+      else {
+        setTimeout(() => {
+          el.style.opacity = '0'; el.style.visibility = 'hidden';
+          setTimeout(() => { if (el) el.style.display = 'none'; }, 750);
+        }, 1900);
+      }
+    }
+    if (this.heroGlowRef.current && !(this.props && this.props.reduceMotion)) {
+      this._onScroll = () => {
+        const y = window.scrollY || 0;
+        if (this.heroGlowRef.current) this.heroGlowRef.current.style.transform = `translateY(${y * 0.18}px)`;
+      };
+      window.addEventListener('scroll', this._onScroll, { passive: true });
+    }
+    this.setupReveals();
+  }
+
+  componentDidUpdate(prevProps, prevState) {
+    if (prevState.view !== this.state.view) {
+      if (this.state.view === 'home') {
+        try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+      }
+      requestAnimationFrame(() => this.setupReveals(true));
+    } else {
+      this.setupReveals();
+    }
+  }
+
+  componentWillUnmount() {
+    if (this._onScroll) window.removeEventListener('scroll', this._onScroll);
+    if (this._io) this._io.disconnect();
+  }
+
+  setupReveals(reset) {
+    if (this.props && this.props.reduceMotion) return;
+    const root = this.rootRef.current;
+    if (!root) return;
+    if (!this._io) {
+      this._io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            const t = e.target;
+            t.style.transition = 'opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1)';
+            t.style.opacity = '1';
+            t.style.transform = 'none';
+            t.dataset.revealed = '1';
+            this._io.unobserve(t);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    }
+    const reveal = (n) => {
+      if (n.dataset.revealed) return;
+      n.style.transition = 'opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1)';
+      n.style.opacity = '1';
+      n.style.transform = 'none';
+      n.dataset.revealed = '1';
+      if (this._io) this._io.unobserve(n);
+    };
+    const vh = window.innerHeight || 800;
+    const nodes = root.querySelectorAll('[data-reveal]');
+    nodes.forEach((n, i) => {
+      if (n.dataset.revealed) return;
+      if (!n.dataset.revealInit) {
+        n.dataset.revealInit = '1';
+        n.style.opacity = '0';
+        n.style.transform = 'translateY(26px)';
+        n.style.transitionDelay = ((i % 6) * 0.05) + 's';
+      }
+      // Fail-safe 1: anything already on screen reveals right away.
+      const rect = n.getBoundingClientRect();
+      if (rect.top < vh * 0.95 && rect.bottom > 0) {
+        requestAnimationFrame(() => reveal(n));
+      } else {
+        this._io.observe(n);
+      }
+    });
+    // Fail-safe 2: if the observer never fires, force-reveal everything.
+    clearTimeout(this._revealTimer);
+    this._revealTimer = setTimeout(() => {
+      root.querySelectorAll('[data-reveal]').forEach((n) => reveal(n));
+    }, 1400);
+  }
+
+  toggle(key, val) {
+    this.setState((s) => ({ filters: { ...s.filters, [key]: s.filters[key] === val ? null : val } }));
+  }
+
+  chipStyle(active, color) {
+    const base = 'display:inline-flex;align-items:center;padding:8px 14px;border-radius:8px;font-size:12.5px;letter-spacing:.06em;cursor:pointer;font-weight:600;transition:all .2s ease;user-select:none;';
+    if (active) return base + `background:${color || '#ff5a1f'};color:#14100e;border:1px solid ${color || '#ff5a1f'};`;
+    return base + 'background:#221a15;color:#cdbfb2;border:1px solid rgba(255,255,255,0.09);';
+  }
+
+  timeLabel(m) {
+    if (m >= 60) { const h = Math.floor(m / 60); const r = m % 60; return r ? `${h}h ${r}m` : `${h}h`; }
+    return `${m} min`;
+  }
+
+  matchesTime(m, bucket) {
+    if (bucket === 'under30') return m < 30;
+    if (bucket === 'mid') return m >= 30 && m <= 60;
+    if (bucket === 'over60') return m > 60;
+    return true;
+  }
+
+  decorate(r) {
+    const idx = this.RECIPES.indexOf(r);
+    return {
+      ...r,
+      timeLabel: this.timeLabel(r.time),
+      surfaceColor: this.SURFACE_COLOR[r.surface],
+      photoBg: this.PHOTO_BG(idx),
+      open: () => this.setState({ view: 'detail', selectedId: r.id }),
+    };
+  }
+
+  renderVals() {
+    const f = this.state.filters;
+    const q = this.state.search.trim().toLowerCase();
+    const filtered = this.RECIPES.filter((r) => {
+      if (f.surface && r.surface !== f.surface) return false;
+      if (f.protein && r.protein !== f.protein) return false;
+      if (f.cuisine && r.cuisine !== f.cuisine) return false;
+      if (f.difficulty && r.difficulty !== f.difficulty) return false;
+      if (f.time && !this.matchesTime(r.time, f.time)) return false;
+      if (q && !(r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q) || r.protein.toLowerCase().includes(q) || r.cuisine.toLowerCase().includes(q))) return false;
+      return true;
+    });
+
+    const uniq = (key) => [...new Set(this.RECIPES.map((r) => r[key]))];
+    const mkChips = (key, values, color) => values.map((v) => ({
+      label: v,
+      style: this.chipStyle(f[key] === v, color),
+      toggle: () => this.toggle(key, v),
+    }));
+
+    const filterGroups = [
+      { label: 'Surface', chips: [
+        { label: 'Grill', style: this.chipStyle(f.surface === 'Grill', '#ff5a1f'), toggle: () => this.toggle('surface', 'Grill') },
+        { label: 'Griddle', style: this.chipStyle(f.surface === 'Griddle', '#f0a500'), toggle: () => this.toggle('surface', 'Griddle') },
+      ] },
+      { label: 'Protein', chips: mkChips('protein', uniq('protein')) },
+      { label: 'Cuisine', chips: mkChips('cuisine', uniq('cuisine')) },
+      { label: 'Difficulty', chips: mkChips('difficulty', ['Easy', 'Medium', 'Hard']) },
+      { label: 'Time', chips: [
+        { label: 'Under 30 min', style: this.chipStyle(f.time === 'under30'), toggle: () => this.toggle('time', 'under30') },
+        { label: '30–60 min', style: this.chipStyle(f.time === 'mid'), toggle: () => this.toggle('time', 'mid') },
+        { label: 'Over 60 min', style: this.chipStyle(f.time === 'over60'), toggle: () => this.toggle('time', 'over60') },
+      ] },
+    ];
+
+    const hasActiveFilters = !!(f.surface || f.protein || f.cuisine || f.difficulty || f.time || q);
+
+    const sel = this.RECIPES.find((r) => r.id === this.state.selectedId);
+    let detail = null;
+    if (sel) {
+      detail = this.decorate(sel);
+      detail.steps = sel.steps.map((text, i) => ({ n: i + 1, text }));
+    }
+
+    return {
+      rootRef: this.rootRef,
+      loaderRef: this.loaderRef,
+      recipesRef: this.recipesRef,
+      heroGlowRef: this.heroGlowRef,
+      isHome: this.state.view === 'home',
+      isDetail: this.state.view === 'detail',
+      search: this.state.search,
+      onSearch: (e) => this.setState({ search: e.target.value }),
+      filterGroups,
+      hasActiveFilters,
+      visibleRecipes: filtered.map((r) => this.decorate(r)),
+      resultCount: filtered.length,
+      resultNoun: filtered.length === 1 ? 'recipe' : 'recipes',
+      isEmpty: filtered.length === 0,
+      detail,
+      clearFilters: () => this.setState({ search: '', filters: { surface: null, protein: null, cuisine: null, difficulty: null, time: null } }),
+      goHome: () => this.setState({ view: 'home', selectedId: null }),
+      browseRecipes: () => {
+        this.setState({ view: 'home' });
+        requestAnimationFrame(() => { if (this.recipesRef.current) this.recipesRef.current.scrollIntoView ? this.recipesRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }) : window.scrollTo({ top: this.recipesRef.current.offsetTop - 70, behavior: 'smooth' }); });
+      },
+      filterGrill: () => { this.setState((s) => ({ view: 'home', filters: { ...s.filters, surface: 'Grill' } })); requestAnimationFrame(() => { if (this.recipesRef.current) window.scrollTo({ top: this.recipesRef.current.offsetTop - 70, behavior: 'smooth' }); }); },
+      filterGriddle: () => { this.setState((s) => ({ view: 'home', filters: { ...s.filters, surface: 'Griddle' } })); requestAnimationFrame(() => { if (this.recipesRef.current) window.scrollTo({ top: this.recipesRef.current.offsetTop - 70, behavior: 'smooth' }); }); },
+    };
+  }
+}
+</script>
+</body>
+</html>
