@@ -1,0 +1,58 @@
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: radial-gradient(120% 120% at 50% 120%, #2a1a10 0%, #14100e 55%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 34px;
+  transition: opacity 0.7s ease, visibility 0.7s ease;
+  opacity: 1;
+  visibility: visible;
+}
+
+.loader--fading {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.loader__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 78px;
+}
+
+.loader__bar {
+  width: 9px;
+  height: 100%;
+  background: linear-gradient(to top, var(--orange), var(--gold));
+  border-radius: 4px;
+  transform-origin: bottom;
+  animation: barHeat 1s ease-in-out infinite;
+}
+
+.loader__text {
+  text-align: center;
+}
+
+.loader__brand {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  font-size: 20px;
+  color: var(--text);
+  text-indent: 0.34em;
+}
+
+.loader__caption {
+  font-family: 'Barlow', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  color: var(--orange);
+  margin-top: 10px;
+  text-indent: 0.28em;
+  animation: flicker 1.4s infinite;
+}

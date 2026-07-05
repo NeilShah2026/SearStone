@@ -1,0 +1,466 @@
+/* HERO */
+.hero {
+  position: relative;
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.hero__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero__glow-a {
+  position: absolute;
+  width: 70%;
+  height: 70%;
+  left: 30%;
+  top: 30%;
+  background: radial-gradient(circle, rgba(255, 90, 31, 0.42) 0%, rgba(255, 90, 31, 0) 62%);
+  filter: blur(20px);
+  animation: embDrift 9s ease-in-out infinite;
+}
+
+.hero__glow-b {
+  position: absolute;
+  width: 55%;
+  height: 60%;
+  left: 8%;
+  top: 12%;
+  background: radial-gradient(circle, rgba(240, 165, 0, 0.24) 0%, rgba(240, 165, 0, 0) 60%);
+  filter: blur(24px);
+  animation: embDrift2 11s ease-in-out infinite;
+}
+
+.hero__texture {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.018) 0px,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 6px
+  );
+}
+
+.hero__fade {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 40%;
+  background: linear-gradient(to top, var(--bg) 12%, transparent);
+}
+
+.hero__inner {
+  position: relative;
+  z-index: 2;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 90px 32px;
+  width: 100%;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(255, 90, 31, 0.4);
+  border-radius: 100px;
+  padding: 7px 16px;
+  margin-bottom: 30px;
+  font-size: 11.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #e0d3c6;
+  text-indent: 0.26em;
+}
+
+.pill__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 10px var(--orange);
+  flex: none;
+}
+
+.hero__title {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: clamp(56px, 10vw, 148px);
+  line-height: 0.88;
+  margin: 0;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.hero__title-accent {
+  color: transparent;
+  -webkit-background-clip: text;
+  background-clip: text;
+  background-image: linear-gradient(120deg, var(--orange), var(--gold));
+}
+
+.hero__lead {
+  max-width: 520px;
+  margin: 30px 0 0;
+  font-size: 18.5px;
+  line-height: 1.6;
+  color: var(--muted-2);
+  font-weight: 400;
+}
+
+.hero__lead strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.hero__ctas {
+  display: flex;
+  gap: 14px;
+  margin-top: 40px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 30px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.btn--primary {
+  background: var(--orange);
+  color: var(--bg);
+  box-shadow: 0 12px 34px rgba(255, 90, 31, 0.32);
+}
+
+.btn--primary:hover {
+  background: var(--orange-hover);
+  transform: translateY(-2px);
+}
+
+.btn--outline {
+  background: transparent;
+  color: var(--text);
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.btn--outline:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+
+.hero__stats {
+  display: flex;
+  gap: 40px;
+  margin-top: 64px;
+}
+
+.hero__stat-num {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 34px;
+  color: var(--orange);
+}
+
+.hero__stat-label {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--muted-4);
+  margin-top: 2px;
+}
+
+.hero__stat-divider {
+  width: 1px;
+  background: var(--line-strong);
+}
+
+.hero__scroll-indicator {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 24px;
+  height: 40px;
+  border: 1.5px solid rgba(255, 255, 255, 0.24);
+  border-radius: 14px;
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.hero__scroll-dot {
+  width: 4px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--orange);
+  animation: scrollDot 1.6s infinite;
+}
+
+/* SECTION HEADING (shared) */
+.section-heading {
+  text-align: center;
+  margin-bottom: 52px;
+}
+
+.section-heading__eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--orange);
+  text-indent: 0.3em;
+  margin-bottom: 14px;
+}
+
+.section-heading__title {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 600;
+  font-size: clamp(30px, 5vw, 52px);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+
+/* SURFACE SPLIT */
+.split {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 96px 32px 40px;
+}
+
+.split__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+.split-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  min-height: 300px;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  cursor: pointer;
+  transition: border-color 0.3s ease, transform 0.3s ease;
+}
+
+.split-card--grill {
+  background: linear-gradient(160deg, #221a14, #17120f);
+}
+
+.split-card--grill:hover {
+  border-color: rgba(255, 90, 31, 0.55);
+  transform: translateY(-4px);
+}
+
+.split-card--grill .split-card__texture {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.35) 0px,
+      rgba(0, 0, 0, 0.35) 3px,
+      transparent 3px,
+      transparent 26px
+    ),
+    radial-gradient(120% 90% at 80% 10%, rgba(255, 90, 31, 0.28), transparent 55%);
+}
+
+.split-card--griddle {
+  background: linear-gradient(160deg, #201a16, #16120f);
+}
+
+.split-card--griddle:hover {
+  border-color: rgba(240, 165, 0, 0.5);
+  transform: translateY(-4px);
+}
+
+.split-card--griddle .split-card__texture {
+  position: absolute;
+  inset: 0;
+  opacity: 0.5;
+  background-image: radial-gradient(120% 90% at 20% 10%, rgba(240, 165, 0, 0.22), transparent 55%),
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 34px 34px, 34px 34px;
+}
+
+.split-card__content {
+  position: relative;
+}
+
+.split-card__eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 8px;
+}
+
+.split-card__title {
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+  font-size: 42px;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+}
+
+.split-card__desc {
+  margin: 0 0 4px;
+  color: var(--muted-2);
+  max-width: 380px;
+  line-height: 1.55;
+}
+
+.split-card__cta {
+  display: inline-flex;
+  margin-top: 14px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* RECIPES */
+.recipes {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 80px 32px 40px;
+  scroll-margin-top: 80px;
+}
+
+.recipes__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 34px;
+}
+
+.recipes__header .section-heading__eyebrow {
+  margin-bottom: 12px;
+}
+
+.search {
+  position: relative;
+  width: min(320px, 100%);
+}
+
+.search__input {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 13px 16px 13px 42px;
+  color: var(--text);
+  font-family: 'Barlow', sans-serif;
+  font-size: 14.5px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.search__input:focus {
+  border-color: var(--orange);
+}
+
+.search__input::placeholder {
+  color: var(--muted-4);
+}
+
+.search__icon {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted-4);
+  pointer-events: none;
+}
+
+.recipes__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.recipes__count {
+  font-size: 14px;
+  color: var(--muted-4);
+  letter-spacing: 0.04em;
+}
+
+.recipes__count strong {
+  color: var(--text);
+  font-family: 'Oswald', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.recipes__clear {
+  font-size: 12.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--orange);
+  cursor: pointer;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.recipes__clear:hover {
+  color: var(--orange-hover);
+}
+
+.recipes__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 22px;
+}
+
+.recipes__empty {
+  text-align: center;
+  padding: 70px 20px;
+  color: var(--muted-4);
+}
+
+.recipes__empty-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+
+.recipes__empty-title {
+  font-size: 17px;
+  margin: 0 0 6px;
+  color: var(--muted-1);
+}
+
+@media (max-width: 720px) {
+  .split__grid {
+    grid-template-columns: 1fr;
+  }
+}
